@@ -1,0 +1,60 @@
+# Versioning Rules
+
+Use Semantic Versioning 2.0.0:
+
+```text
+MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]
+```
+
+The production version is the latest production release tag. Determine the next version from every non-merge commit after that tag. Do not increment a product version for ordinary edits, commits, or merges.
+
+## Commit Messages
+
+Use Conventional Commits:
+
+```text
+type(scope): description
+```
+
+The scope and description may follow the repository's language convention. Keep the type machine-readable. A `!` after the scope or a `BREAKING CHANGE:` footer marks a breaking change.
+
+| Commit change | Version effect |
+| --- | --- |
+| `BREAKING CHANGE` or `!` | MAJOR |
+| `feat` | MINOR |
+| `fix`, `perf`, `revert` | PATCH |
+| Documentation, tests, build, CI, style, refactor, maintenance | No production version by itself |
+
+When a release contains multiple changes, choose the highest applicable effect: MAJOR over MINOR over PATCH. Reject malformed release-relevant commit messages rather than guessing their intent. A release containing only non-release changes is not a production release.
+
+For projects before `1.0.0`, apply the same explicit rule unless the project documents a stricter compatibility policy. A breaking change increments MAJOR; it does not silently become a feature increment.
+
+## Prereleases
+
+Prerelease identifiers such as `alpha`, `beta`, and `rc` are lower precedence than the matching stable version. Within a prerelease series, increment the numeric sequence for a patch-level change. A feature or breaking change advances the appropriate core version and starts the new prerelease series at zero.
+
+Examples:
+
+| Production base | Changes | Candidate |
+| --- | --- | --- |
+| `0.1.8-beta.32` | Fix | `0.1.8-beta.33` |
+| `0.1.8-beta.32` | Feature | `0.2.0-beta.0` |
+| `1.4.2-beta.6` | Breaking change | `2.0.0-beta.0` |
+| `0.1.8` | Fix | `0.1.9` |
+| `0.1.8` | Feature | `0.2.0` |
+| `1.4.2` | Breaking change | `2.0.0` |
+
+## Prerelease Promotion
+
+A prerelease may become stable only when all of the following are true:
+
+- The stable tag has the same MAJOR.MINOR.PATCH as the accepted prerelease.
+- The prerelease and stable tags resolve to the same source commit.
+- The exact already-tested application artifacts are reused; do not rebuild them for promotion.
+- Only release metadata that must identify the stable version may be promoted. Any application code or artifact change requires a new prerelease and a new verification cycle.
+
+A stable promotion is not permission to change functionality or silently replace an artifact.
+
+## Tags
+
+Use immutable, annotated Git tags named with the exact SemVer, without a `v` prefix if that is the project convention. Each production tag should record the production base version and point to the commit whose artifacts were built. Do not recreate missing historical tags from an assumed version-to-commit mapping.
