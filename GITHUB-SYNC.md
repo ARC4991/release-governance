@@ -2,6 +2,8 @@
 
 GitHub synchronization is a release gate, not a post-release convenience. A deployment must stop unless the release branch, annotated version tag, and artifact build identity all agree on the same source commit.
 
+The synchronization scope is the release branch and immutable version tag only. Binary artifacts stay in the project's approved artifact channel; the tag records their checksums so the exact files can be verified before deployment.
+
 ## Before Building
 
 1. Require a clean worktree, including staged, unstaged, and untracked files.
