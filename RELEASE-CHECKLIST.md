@@ -18,7 +18,7 @@ Use this checklist for every production release. A failed item is a stop conditi
 - [ ] Record and verify the full commit SHA in the artifact manifest.
 - [ ] Verify artifact layout, checksums, and required metadata.
 - [ ] For prerelease promotion, confirm matching core version and commit and reuse the exact tested artifacts.
-- [ ] Create the immutable annotated version tag and record the production base version.
+- [ ] Create the immutable annotated version tag and record the production base version, build commit SHA, and artifact SHA-256 values.
 
 ## Synchronize
 

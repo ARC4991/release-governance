@@ -57,4 +57,4 @@ A stable promotion is not permission to change functionality or silently replace
 
 ## Tags
 
-Use immutable, annotated Git tags named with the exact SemVer, without a `v` prefix if that is the project convention. Each production tag should record the production base version and point to the commit whose artifacts were built. Do not recreate missing historical tags from an assumed version-to-commit mapping.
+Use immutable, annotated Git tags named with the exact SemVer, without a `v` prefix if that is the project convention. Each production tag should record the production base version, full build commit SHA, and SHA-256 of each deployable artifact. It must point to the commit whose artifacts were built. Do not recreate missing historical tags from an assumed version-to-commit mapping.

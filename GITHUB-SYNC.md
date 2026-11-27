@@ -15,7 +15,7 @@ Do not include unrelated local branches in synchronization.
 
 1. Build artifacts from the exact commit that will be tagged.
 2. Record the full source commit SHA in the artifact manifest.
-3. Create an immutable annotated SemVer tag at that commit, including the production base version.
+3. Create an immutable annotated SemVer tag at that commit, including the production base version, full build commit SHA, and artifact SHA-256 values.
 4. Push only the release branch and version tag in one atomic Git push. Never force-push a release.
 5. Treat any push error, including a server that does not support atomic pushes, as a failed release.
 
@@ -27,6 +27,7 @@ Query GitHub after the push and verify all of the following:
 - The remote tag is annotated, its tag object matches the local tag object, and its peeled commit is the release commit.
 - The artifact manifest's build SHA equals that same release commit.
 - The artifact checksums match the files that will be deployed.
+- The artifact checksums recorded in the annotated tag match the artifact manifest.
 
 A missing ref, unexpected SHA, read-back error, or checksum mismatch blocks deployment. Do not retry with a force push or deploy from local state. Diagnose and restart the release procedure from a verified state.
 
