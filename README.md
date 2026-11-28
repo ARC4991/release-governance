@@ -1,8 +1,8 @@
 # Release Governance
 
-A reusable release policy for projects that use Semantic Versioning, Conventional Commits, and GitHub.
+A reusable release policy for projects that use Semantic Versioning, Conventional Commits, GitHub, and GitHub Actions release checks.
 
-The policy separates ordinary development from production releases. Versions are derived from the changes since the last production tag. A release is not deployable until its source branch and annotated tag are synchronized to GitHub and the artifact build identity and checksums are verified.
+The policy separates ordinary development from production releases. Versions are derived from the changes since the last production tag and must be a valid SemVer promotion. A release is not deployable until its source branch and annotated tag are synchronized to GitHub, the artifact build identity and checksums are verified, and all GitHub CI workflows associated with the release have succeeded. If GitHub CD performs deployment, that workflow must also succeed before the release is considered complete.
 
 Only the release branch and version tag are pushed to GitHub. Deployable artifact files stay in the project's approved artifact channel; their commit identity and checksums are recorded in the annotated tag.
 
@@ -14,6 +14,6 @@ Only the release branch and version tag are pushed to GitHub. Deployable artifac
 
 ## Scope
 
-These documents define process and verification requirements, not a specific CI provider, deployment platform, branch strategy, or application architecture. Projects should implement the gates in their single documented production release entry point.
+These documents define process and verification requirements, not a specific GitHub Actions workflow design, deployment platform, branch strategy, or application architecture. Projects should identify their release-related workflows and implement these gates in their single documented production release entry point.
 
 Emergency infrastructure operations remain separate, controlled procedures. They do not replace the normal release gate.
