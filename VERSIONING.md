@@ -8,6 +8,8 @@ MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]
 
 The production version is the latest production release tag. Determine the next version from every non-merge commit after that tag. Do not increment a product version for ordinary edits, commits, or merges.
 
+Before every production release, compare the candidate version with the authoritative production version and verify that it is a valid SemVer promotion justified by the release-relevant commits. The candidate must be greater than the production base under SemVer precedence. Reject unchanged, lower, malformed, or unjustified versions; do not guess or silently rewrite the production base.
+
 ## Commit Messages
 
 Use Conventional Commits:
