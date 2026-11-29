@@ -6,6 +6,7 @@ Use this checklist for every production release. A failed item is a stop conditi
 
 - [ ] Confirm the production version from the authoritative production record.
 - [ ] Confirm that its annotated source tag exists and resolves to the expected commit.
+- [ ] Confirm that no other pending candidate exists; if one exists, continue that candidate and do not create a new version.
 - [ ] Review every non-merge commit after that tag.
 - [ ] Validate commit messages, calculate the required SemVer bump, and confirm the candidate is a valid promotion greater than the production version.
 - [ ] Confirm that the release branch is clean and the GitHub branch is not ahead or diverged.
@@ -35,6 +36,8 @@ Use this checklist for every production release. A failed item is a stop conditi
 - [ ] Use the project's approved least-privilege deployment entry point.
 - [ ] If GitHub CD performs deployment, confirm its workflow completes successfully; a failed, cancelled, skipped, pending, or unavailable release-related run blocks release completion.
 - [ ] Verify health, active version, and required data migrations after deployment.
+- [ ] Only after deployment and all post-deployment checks succeed, record the candidate as the new production version.
+- [ ] Keep a failed or incomplete candidate as the sole pending candidate; do not create or mark a later version.
 - [ ] Record the artifact checksums and deployment outcome.
 
 Production deployment is not authorized by a successful local build alone. Any emergency infrastructure change follows its separate approved procedure and must not be used to bypass routine release verification.

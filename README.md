@@ -2,7 +2,7 @@
 
 A reusable release policy for projects that use Semantic Versioning, Conventional Commits, GitHub, and GitHub Actions release checks.
 
-The policy separates ordinary development from production releases. Versions are derived from the changes since the last production tag and must be a valid SemVer promotion. A release is not deployable until its source branch and annotated tag are synchronized to GitHub, the artifact build identity and checksums are verified, and all GitHub CI workflows associated with the release have succeeded. If GitHub CD performs deployment, that workflow must also succeed before the release is considered complete.
+The policy separates ordinary development from production releases. Versions are derived from the changes since the last successfully accepted production version and must be a valid SemVer promotion. A release is not deployable until its source branch and annotated candidate tag are synchronized to GitHub, the artifact build identity and checksums are verified, and all GitHub CI workflows associated with the release have succeeded. If GitHub CD performs deployment, that workflow must also succeed before the candidate can be marked as production. Only zero or one pending candidate is allowed, and the next version cannot be created until the current candidate is successfully deployed and marked.
 
 Only the release branch and version tag are pushed to GitHub. Deployable artifact files stay in the project's approved artifact channel; their commit identity and checksums are recorded in the annotated tag.
 

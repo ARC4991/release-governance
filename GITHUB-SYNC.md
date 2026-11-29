@@ -4,6 +4,8 @@ GitHub synchronization is a release gate, not a post-release convenience. A depl
 
 The synchronization scope is the release branch and immutable version tag only. Binary artifacts stay in the project's approved artifact channel; the tag records their checksums so the exact files can be verified before deployment.
 
+The version tag synchronized before deployment is a pending candidate. It is not a production-version mark. A project must have zero or one pending candidate, never multiple candidates awaiting production deployment.
+
 ## Before Building
 
 1. Require a clean worktree, including staged, unstaged, and untracked files.
@@ -11,6 +13,7 @@ The synchronization scope is the release branch and immutable version tag only. 
 3. Fetch the release branch from GitHub and verify that the remote tip is an ancestor of the local release commit.
 4. Stop if GitHub is ahead, histories have diverged, the base cannot be verified, or the release branch is ambiguous.
 5. Confirm that every release commit intended for production is included in the release branch that will be pushed; do not deploy from local-only commits.
+6. Confirm that no other pending candidate exists. If one exists, stop and continue that candidate instead of creating or tagging a new version.
 
 Do not include unrelated local branches in synchronization.
 
@@ -41,14 +44,20 @@ Before deployment, inspect GitHub Actions for the exact release commit and versi
 
 If a GitHub CD workflow performs the production deployment, its successful completion is a post-deployment release gate. The release is not complete until that workflow succeeds and the deployed health and active-version checks pass. If a project has separate pre-deployment and deployment workflows, all release-related pre-deployment checks must pass before deployment, and the deployment workflow must pass afterward. Each project must identify the GitHub workflows associated with its production release in its formal release entry point.
 
+## Production Version Marking
+
+Do not mark a candidate as the production version before production deployment succeeds. After deployment, require the deployment-related CD success, health checks, and active-version verification, then atomically record the candidate as the new production version. A failed or incomplete release keeps the same candidate pending and blocks creation or marking of any later version.
+
 ## Required Guarantee
 
 The single formal production release entry point must order operations as follows:
 
 ```text
-clean worktree and valid version promotion -> remote ancestry check -> build -> tag -> atomic push
+clean worktree, valid version promotion, and no other pending candidate
+-> remote ancestry check -> build -> candidate tag -> atomic push
 -> GitHub read-back, artifact verification, and release-related CI success
 -> deployment -> deployment-related CD success and health/version verification
+-> production-version marking -> next candidate becomes eligible
 ```
 
 Lower-level deployment commands should not be presented as normal release procedures. Emergency server administration remains controlled and separately audited.
