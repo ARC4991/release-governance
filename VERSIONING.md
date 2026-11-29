@@ -6,9 +6,15 @@ Use Semantic Versioning 2.0.0:
 MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]
 ```
 
-The production version is the latest production release tag. Determine the next version from every non-merge commit after that tag. Do not increment a product version for ordinary edits, commits, or merges.
+The production version is the latest version with a recorded successful production deployment and acceptance, not merely the latest Git tag. Determine the next version from every non-merge commit after that production version. Do not increment a product version for ordinary edits, commits, or merges.
 
 Before every production release, compare the candidate version with the authoritative production version and verify that it is a valid SemVer promotion justified by the release-relevant commits. The candidate must be greater than the production base under SemVer precedence. Reject unchanged, lower, malformed, or unjustified versions; do not guess or silently rewrite the production base.
+
+## Sequential Production Promotion
+
+A version created before deployment is a pending candidate, not a production version. There may be no more than one pending candidate for a project at a time. If a pending candidate exists, do not create, tag, or mark another version; repair or retry that same candidate.
+
+Only after the pending candidate's production deployment, release-related CD workflow, health checks, and active-version verification all succeed may the project record it as the new production version. A failed, cancelled, incomplete, or unverified deployment leaves the same candidate pending and blocks all later version increments. The next candidate may be created only after that production-version record is updated successfully.
 
 ## Commit Messages
 
@@ -59,4 +65,4 @@ A stable promotion is not permission to change functionality or silently replace
 
 ## Tags
 
-Use immutable, annotated Git tags named with the exact SemVer, without a `v` prefix if that is the project convention. Each production tag should record the production base version, full build commit SHA, and SHA-256 of each deployable artifact. It must point to the commit whose artifacts were built. Do not recreate missing historical tags from an assumed version-to-commit mapping.
+Use immutable, annotated Git tags named with the exact SemVer, without a `v` prefix if that is the project convention. A tag created before deployment identifies the single pending candidate; it must not by itself advance the production version. Each production-marked tag should record the production base version, full build commit SHA, and SHA-256 of each deployable artifact. It must point to the commit whose artifacts were built. Do not recreate missing historical tags from an assumed version-to-commit mapping.
