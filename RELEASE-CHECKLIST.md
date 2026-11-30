@@ -7,8 +7,10 @@ Use this checklist for every production release. A failed item is a stop conditi
 - [ ] Confirm the production version from the authoritative production record.
 - [ ] Confirm that its annotated source tag exists and resolves to the expected commit.
 - [ ] Confirm that no other pending candidate exists; if one exists, continue that candidate and do not create a new version.
-- [ ] Review every non-merge commit after that tag.
-- [ ] Validate commit messages, calculate the required SemVer bump, and confirm the candidate is a valid promotion greater than the production version.
+- [ ] Review every non-merge commit after that tag, confirm only changes authorized for this release are included, and exclude unrelated branch work.
+- [ ] Validate commit messages and require exactly one valid `Release-Impact` trailer on every reviewed commit; missing, repeated, malformed, or unsupported values block release.
+- [ ] Confirm breaking changes declare `major`, aggregate the highest declared impact, and reject an all-`none` range; do not infer impact from commit type.
+- [ ] Calculate the required SemVer bump and confirm the candidate is a valid promotion greater than the production version.
 - [ ] Confirm that the release branch is clean and the GitHub branch is not ahead or diverged.
 - [ ] Prepare release notes and identify any compatibility or migration risks.
 
