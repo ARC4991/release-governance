@@ -24,16 +24,15 @@ Use Conventional Commits:
 type(scope): description
 ```
 
-The scope and description may follow the repository's language convention. Keep the type machine-readable. A `!` after the scope or a `BREAKING CHANGE:` footer marks a breaking change.
+The scope and description may follow the repository's language convention. Keep the type machine-readable. A `!` after the scope or a `BREAKING CHANGE:` footer marks a breaking change. Independently, every non-merge commit after the production base that is included in a release must contain exactly one `Release-Impact` trailer in its commit body:
 
-| Commit change | Version effect |
-| --- | --- |
-| `BREAKING CHANGE` or `!` | MAJOR |
-| `feat` | MINOR |
-| `fix`, `perf`, `revert` | PATCH |
-| Documentation, tests, build, CI, style, refactor, maintenance | No production version by itself |
+```text
+Release-Impact: major
+```
 
-When a release contains multiple changes, choose the highest applicable effect: MAJOR over MINOR over PATCH. Reject malformed release-relevant commit messages rather than guessing their intent. A release containing only non-release changes is not a production release.
+Allowed values are `major`, `minor`, `patch`, and `none`. The Conventional Commit `type` describes the change category only; it must not be used to infer release intent or SemVer impact. Use `none` for commits that do not require a production release, including documentation, tests, build, CI, style, refactor, and maintenance changes. Missing, repeated, malformed, or unsupported trailers block release; do not guess or silently apply a default based on the commit type.
+
+A breaking change marked by `!` or `BREAKING CHANGE` must explicitly declare `Release-Impact: major`; a missing or lower declaration blocks release. For a range of commits, use the highest declared impact in this order: `major > minor > patch > none`. A range containing only `none` commits is not a production release.
 
 For projects before `1.0.0`, apply the same explicit rule unless the project documents a stricter compatibility policy. A breaking change increments MAJOR; it does not silently become a feature increment.
 
@@ -45,12 +44,14 @@ Examples:
 
 | Production base | Changes | Candidate |
 | --- | --- | --- |
-| `0.1.8-beta.32` | Fix | `0.1.8-beta.33` |
-| `0.1.8-beta.32` | Feature | `0.2.0-beta.0` |
-| `1.4.2-beta.6` | Breaking change | `2.0.0-beta.0` |
-| `0.1.8` | Fix | `0.1.9` |
-| `0.1.8` | Feature | `0.2.0` |
-| `1.4.2` | Breaking change | `2.0.0` |
+| `0.1.8-beta.32` | `Release-Impact: patch` | `0.1.8-beta.33` |
+| `0.1.8-beta.32` | `Release-Impact: minor` | `0.2.0-beta.0` |
+| `0.2.0-beta.2` | `Release-Impact: patch` | `0.2.0-beta.3` |
+| `0.2.0-beta.2` | `Release-Impact: minor` | `0.3.0-beta.0` |
+| `1.4.2-beta.6` | `Release-Impact: major` | `2.0.0-beta.0` |
+| `0.1.8` | `Release-Impact: patch` | `0.1.9` |
+| `0.1.8` | `Release-Impact: minor` | `0.2.0` |
+| `1.4.2` | `Release-Impact: major` | `2.0.0` |
 
 ## Prerelease Promotion
 
