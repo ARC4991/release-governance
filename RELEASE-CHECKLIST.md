@@ -7,10 +7,10 @@ Use this checklist for every production release. A failed item is a stop conditi
 - [ ] Confirm the production version from the authoritative production record.
 - [ ] Confirm that its annotated source tag exists and resolves to the expected commit.
 - [ ] Confirm that no other pending candidate exists; if one exists, continue that candidate and do not create a new version.
-- [ ] Review every non-merge commit after that tag, confirm only changes authorized for this release are included, and exclude unrelated branch work.
-- [ ] Validate commit messages and require exactly one valid `Release-Impact` trailer on every reviewed commit; missing, repeated, malformed, or unsupported values block release.
-- [ ] Confirm breaking changes declare `major`, aggregate the highest declared impact, and reject an all-`none` range; do not infer impact from commit type.
-- [ ] Calculate the required SemVer bump and confirm the candidate is a valid promotion greater than the production version.
+- [ ] Review every non-merge commit after that tag against [Commit rules](COMMITS.md), confirm commits are atomic and contain only changes authorized for this release, and exclude unrelated branch work.
+- [ ] Validate Conventional Commit headers and require exactly one valid `Release-Impact` trailer in the final footer block of every reviewed commit; missing, repeated, malformed, or unsupported values block release.
+- [ ] Confirm bidirectional consistency between breaking markers (`!` / `BREAKING CHANGE`) and `Release-Impact: major` (except documented `0.x` to `1.0.0` graduation), aggregate the highest declared impact, and reject an empty or all-`none` range unless performing an artifact-reusing prerelease or channel promotion; do not infer impact from commit type.
+- [ ] Calculate the exact deterministic SemVer transition per [Versioning rules](VERSIONING.md) and confirm the candidate has no version skips, downgrades, build-metadata-only changes, or arbitrary over-bumps.
 - [ ] Confirm that the release branch is clean and the GitHub branch is not ahead or diverged.
 - [ ] Prepare release notes and identify any compatibility or migration risks.
 
@@ -20,7 +20,7 @@ Use this checklist for every production release. A failed item is a stop conditi
 - [ ] Build from the exact commit intended for release.
 - [ ] Record and verify the full commit SHA in the artifact manifest.
 - [ ] Verify artifact layout, checksums, and required metadata.
-- [ ] For prerelease promotion, confirm matching core version and commit and reuse the exact tested artifacts.
+- [ ] For stable promotion or no-code-change prerelease channel advancement, confirm matching core version and commit and reuse the exact tested artifacts.
 - [ ] Create the immutable annotated version tag and record the production base version, build commit SHA, and artifact SHA-256 values.
 
 ## Synchronize

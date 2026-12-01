@@ -12,9 +12,9 @@ The version tag synchronized before deployment is a pending candidate. It is not
 2. Resolve the exact release branch and production base tag.
 3. Fetch the release branch from GitHub and verify that the remote tip is an ancestor of the local release commit.
 4. Stop if GitHub is ahead, histories have diverged, the base cannot be verified, or the release branch is ambiguous.
-5. Review the exact non-merge commit range after the production base, verify each commit and its declared `Release-Impact`, confirm the candidate contains only changes authorized for this release, exclude unrelated branch work, and do not deploy from local-only commits.
-6. Require exactly one valid `Release-Impact: major|minor|patch|none` trailer on every non-merge commit after the production base. Missing, repeated, malformed, or unsupported values block the release; do not infer impact from the Conventional Commit type.
-7. Confirm that breaking changes declare `Release-Impact: major`, aggregate the highest impact across the release range, and reject a range whose commits all declare `none`.
+5. Review the exact non-merge commit range after the production base, verify each commit against [Commit rules](COMMITS.md), confirm the candidate contains only changes authorized for this release, exclude unrelated branch work, and do not deploy from local-only commits.
+6. Require valid Conventional Commit headers and exactly one valid `Release-Impact: major|minor|patch|none` trailer in the final footer block of every non-merge commit after the production base. Missing, repeated, malformed, or unsupported values block the release; do not infer impact from the Conventional Commit type.
+7. Confirm bidirectional consistency between breaking markers (`!` / `BREAKING CHANGE:` / `BREAKING-CHANGE:`) and `Release-Impact: major` (allowing an unmarked `major` only for a documented `0.x` to `1.0.0` graduation), aggregate the highest impact across the release range, verify the candidate matches the exact deterministic SemVer promotion in [Versioning rules](VERSIONING.md), and reject an empty or all-`none` range unless performing an artifact-reusing prerelease or channel promotion.
 8. Confirm that no other pending candidate exists. If one exists, stop and continue that candidate instead of creating or tagging a new version.
 
 Do not include unrelated local branches in synchronization.
