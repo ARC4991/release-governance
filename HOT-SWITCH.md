@@ -26,6 +26,15 @@ Separate artifact upload from privileged release execution and serialize all sta
 - Copy uploaded manifests and artifacts into a privileged snapshot directory before validating version identity, SHA-256 checksums, archive entry paths, and disallowed special files.
 - Serialize candidate reservation, deployment cutover, and rollback behind one shared server-side exclusive lock. Re-read and verify the authoritative `production_version` against the caller's explicit `--base-version` inside the lock before mutating state so stale or concurrent deployments fail closed.
 
+## Artifact Transfer and Retry
+
+Transferring release artifacts, manifests, and checksum files to the server's incoming staging area must tolerate transient network interruptions without compromising artifact integrity:
+
+- Support up to **3 automatic retries** (up to 4 total transfer attempts) with bounded backoff when a transient transfer error occurs (such as a connection reset, timeout, or interrupted stream).
+- Every retry must transfer the exact same immutable artifact files, manifest, and SHA-256 checksums for the same pending candidate; never rebuild, regenerate, or mutate artifacts during transfer retries.
+- Clean up or atomically replace any partial staging files before each retry, and verify SHA-256 checksums on the transferred files before entering pre-cutover preparation.
+- Do not retry past non-transient failures (such as authentication, permission, or path rejections), and never bypass checksum verification. If all 3 retries are exhausted, abort the deployment, leave the candidate pending, and do not switch traffic or advance `production_version`.
+
 ## Pre-Cutover Preparation and Forward-Compatible Migrations
 
 Perform all preparation inside the new release directory before touching live traffic:
