@@ -48,7 +48,7 @@ If a GitHub CD workflow performs the production deployment, its successful compl
 
 ## Production Version Marking
 
-Do not mark a candidate as the production version before production deployment succeeds. After deployment, require the deployment-related CD success, health checks, and active-version verification, then atomically record the candidate as the new production version. A failed or incomplete release keeps the same candidate pending and blocks creation or marking of any later version.
+Do not mark a candidate as the production version before production deployment succeeds. After deployment, require pre-release backup completion, atomic hot switch, deployment-related CD success, loopback health checks, and active-version verification, then atomically record the candidate as the new production version (see [Hot switch and rollback](HOT-SWITCH.md) and [Database backup and read-only pull](DATABASE-BACKUP.md)). A failed or incomplete release keeps the same candidate pending and blocks creation or marking of any later version. Rolling back the active version never lowers the recorded `production_version`.
 
 ## Required Guarantee
 
@@ -56,10 +56,11 @@ The single formal production release entry point must order operations as follow
 
 ```text
 clean worktree, valid version promotion, and no other pending candidate
--> remote ancestry check -> build -> candidate tag -> atomic push
+-> remote ancestry check -> build -> candidate tag -> server release lock & atomic push
 -> GitHub read-back, artifact verification, and release-related CI success
--> deployment -> deployment-related CD success and health/version verification
--> production-version marking -> next candidate becomes eligible
+-> mandatory pre-release backup -> immutable release prep & forward-compatible migrations
+-> atomic hot switch, graceful reload, CD success, and loopback health/version verification
+-> production-version marking (or automatic revert on failure) -> next candidate becomes eligible
 ```
 
 Lower-level deployment commands should not be presented as normal release procedures. Emergency server administration remains controlled and separately audited.

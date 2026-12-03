@@ -35,11 +35,14 @@ Use this checklist for every production release. A failed item is a stop conditi
 ## Deploy
 
 - [ ] Deploy only after every synchronization and artifact check passes.
-- [ ] Use the project's approved least-privilege deployment entry point.
+- [ ] Confirm scheduled database backups are healthy and run the mandatory non-pruning pre-release backup inside the privileged server-side deployment entry point (see [Database backup and read-only pull](DATABASE-BACKUP.md)); never skip backup.
+- [ ] Use the project's approved least-privilege deployment entry point under the shared server-side release lock, re-verifying the explicit production base version inside the lock.
+- [ ] Prepare the candidate inside a new immutable release directory with forward-compatible migrations and pre-cutover checks before switching live traffic (see [Hot switch and rollback](HOT-SWITCH.md)).
+- [ ] Atomically switch the active version pointer, gracefully reload serving processes, and verify local loopback health, readiness, and active version; confirm automatic revert on failure.
 - [ ] If GitHub CD performs deployment, confirm its workflow completes successfully; a failed, cancelled, skipped, pending, or unavailable release-related run blocks release completion.
-- [ ] Verify health, active version, and required data migrations after deployment.
-- [ ] Only after deployment and all post-deployment checks succeed, record the candidate as the new production version.
+- [ ] Only after cutover, migrations, and all post-deployment checks succeed, atomically record the candidate as the new `production_version` and confirm by read-back.
 - [ ] Keep a failed or incomplete candidate as the sole pending candidate; do not create or mark a later version.
+- [ ] If an application rollback is required, switch only the active release directory without running unverified down-migrations or lowering `production_version`; handle data recovery via isolated backup restoration.
 - [ ] Record the artifact checksums and deployment outcome.
 
-Production deployment is not authorized by a successful local build alone. Any emergency infrastructure change follows its separate approved procedure and must not be used to bypass routine release verification.
+Production deployment is not authorized by a successful local build alone. When simulating production scenarios, pull database snapshots only through the controlled read-only entry point and restore strictly into an isolated non-production instance. Any emergency infrastructure change follows its separate approved procedure and must not be used to bypass routine release verification.

@@ -97,6 +97,8 @@ A version created before deployment is a pending candidate, not a production ver
 
 Only after the pending candidate's production deployment, release-related CD workflow, health checks, and active-version verification all succeed may the project record it as the new production version. A failed, cancelled, incomplete, or unverified deployment leaves the same candidate pending and blocks all later version increments. The next candidate may be created only after that production-version record is updated successfully.
 
+Rolling back a production service changes only the active running version and never lowers the authoritative `production_version` (see [Hot switch and rollback](HOT-SWITCH.md)). Subsequent candidates always advance monotonically from `production_version`, never from a rolled-back older active version.
+
 ## Tags
 
 Use immutable, annotated Git tags named with the exact SemVer, without a `v` prefix if that is the project convention. A tag created before deployment identifies the single pending candidate; it must not by itself advance the production version. Each production-marked tag should record the production base version, full build commit SHA, and SHA-256 of each deployable artifact. It must point to the commit whose artifacts were built. Do not recreate missing historical tags from an assumed version-to-commit mapping.
